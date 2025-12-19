@@ -1,0 +1,62 @@
+/* Variables */
+:root {
+  /* Base colors */
+  --page-bg: #fbfdff;
+  --text-primary: #243340;        /* dark blue-gray */
+  --muted: #637089;               /* subtitle / secondary text */
+  --accent: #7a2cff;              /* purple primary */
+  --accent-dark: #7034df;
+  --card-bg: #ffffff;
+  --border: rgba(36,51,64,0.06);
+
+  /* Extended colors */
+  --text-dark: #0d1117;           /* very dark text / headings */
+  --text-light: #f5f6fa;          /* very light text / badges / backgrounds */
+  
+  --accent-light: #d9b3ff;        /* light variant of accent for backgrounds, hover states */
+  
+  --bg-light: #f9f9ff;            /* subtle light background variant */
+  --bg-dark: #1a1f2b;             /* very dark background variant */
+  
+  --border-strong: rgba(36,51,64,0.15);  /* stronger border for cards or inputs */
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+/* Base reset for this page */
+html,body{
+  height:100%;
+  margin:0;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+a{
+  color: var(--accent);
+  text-decoration: none;
+}
+
+
+
+@media (max-width: 792px) {
+  * {
+    font-size: 14px;
+  }
+
+}
+
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.component-wrapper {
+  flex: 1;
+}

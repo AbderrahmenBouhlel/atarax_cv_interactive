@@ -1,0 +1,1 @@
+{"version":3,"file":"mainLayout.d.ts","sourceRoot":"","sources":["../../../../src/pages/MainLayout/mainLayout.ts"],"names":[],"mappings":"AAAA,OAAO,aAAa,MAAM,wCAAwC,CAAC;AAEnE,OAAO,KAAK,MAAM,2BAA2B,CAAC;AAS9C,MAAM,CAAC,OAAO,OAAO,UAAW,SAAQ,aAAa;IAG1C,aAAa,EAAG,KAAK,CAAC,OAAO,CAAC,CAA6B;IAI3D,aAAa,IAAI,IAAI;CAK/B"}

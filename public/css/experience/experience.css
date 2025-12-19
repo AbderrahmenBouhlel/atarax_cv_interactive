@@ -1,0 +1,326 @@
+/* ======================================================
+   EXPERIENCE PAGE (outer container)
+   Responsibility:
+   - Page spacing
+   - Typography rhythm
+====================================================== */
+
+.experience-page {
+  /* page-level padding, max-width, centering */
+  background-color: var(--page-bg);
+  padding: 6rem 4rem;
+}
+
+.experience-page__title {
+  /* main page title styling */
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.experience-page__description {
+  /* subtitle / intro text */
+  text-align: center;
+  color: var(--muted);
+  font-size: 1rem;
+  margin-bottom: 4rem;
+}
+
+/* ======================================================
+   TIMELINE CONTAINER
+   Responsibility:
+   - Vertical line
+   - Positioning context for cards
+====================================================== */
+
+.timeline {
+  display: grid;
+  grid-template-columns: 1fr; /* left, line-gap, right */
+  position: relative;
+  gap: 2rem 0;
+  padding: 2rem 15%;
+}
+
+.experience-card:nth-child(odd) {
+  justify-self: end;
+}
+.experience-card:nth-child(even) {
+  justify-self: start;
+}
+
+/* Vertical line */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background-color: var(--accent-dark);
+}
+
+/* ======================================================
+   EXPERIENCE CARD (core component)
+   Responsibility:
+   - Card layout
+   - Background, border, shadow
+====================================================== */
+
+.experience-card {
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  width: 46%;
+  max-width: 50%;
+}
+
+.experience-card__content {
+  border-top: solid var(--accent-dark) 0.6rem;
+  border-radius: 1rem;
+  transition: transform 0.3s ease-in-out;
+  padding: 2rem 2rem;
+  background-color: var(--card-bg);
+  position: relative;
+}
+
+.experience-card:hover .experience-card__content {
+  transform:  scale(1.03);
+}
+/* Timeline dot for each experience card */
+.experience-card::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background-color: var(--page-bg); /* Matches background to look "empty" */
+  border: 3px solid var(--accent-dark);
+  border-radius: 50%;
+  top: 2rem; /* Aligns with the card header */
+  z-index: 2; /* Ensures it sits on top of the vertical line */
+  top: 50%;
+  transform: translateY(-50%);
+}
+.experience-card:nth-child(odd)::after {
+  /* Move dot to the left of the card */
+  /* Formula: Card is 46% wide, Line is at 50%. 
+     Gap is 4%. We move it 4% + half the dot width. */
+  left: calc(-8.7% - 10px);
+}
+
+/* 3. Position dots for cards on the RIGHT (even) */
+.experience-card:nth-child(even)::after {
+  /* Move dot to the right of the card */
+  right: calc(-8.7% - 10px);
+}
+
+/* ======================================================
+   EXPERIENCE BADGE
+   Responsibility:
+   - Type label (FULL-STACK, INTERNSHIP, etc.)
+====================================================== */
+
+.experience-card__badge {
+  position: absolute;
+  top: .9rem;
+  right: .9rem;
+  background-color: var(--bg-dark);
+  color: var(--text-light);
+  font-size: 0.8rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  /* top/right positioning */
+  /* background color */
+  /* border-radius */
+  /* font-size */
+  /* padding */
+}
+
+/* ======================================================
+   CARD HEADER
+   Responsibility:
+   - Icon + title grouping
+====================================================== */
+
+.experience-card__header {
+  display: flex;
+  align-items: center;
+
+  /* gap between icon and text */
+}
+
+.experience-card__icon {
+  height: 2.7rem;
+  width: 2.7rem;
+  border-radius: 30%;
+  background-color: var(--accent);
+  color: var(--text-light);
+  padding: 0.5rem;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+.experience-card__icon svg {
+  height: 100%;
+  width: 100%;
+}
+
+.experience-card__header-text {
+  /* vertical stacking */
+  display: flex;
+  flex-direction: column;
+  margin-left: 1rem;
+}
+
+.experience-card__title {
+  /* font-size */
+  /* font-weight */
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.experience-card__subtitle {
+  /* smaller text */
+  /* muted color */
+  font-size: small;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ======================================================
+   DATE DISPLAY
+   Responsibility:
+   - Visual hierarchy for time
+====================================================== */
+
+.experience-card__date {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  /* spacing */
+  /* font-size */
+}
+
+.experience-card__date-icon {
+  /* calendar / dot icon */
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.2rem;
+  color: var(--muted);
+}
+.experience-card__date-icon svg {
+  /* calendar / dot icon */
+  width: 100%;
+  height: 100%;
+}
+
+/* ======================================================
+   DESCRIPTION
+   Responsibility:
+   - Readability
+====================================================== */
+
+.experience-card__description {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  /* line-height */
+  /* margin-top */
+  /* text color */
+}
+
+/* ======================================================
+   TECH STACK SECTION
+   Responsibility:
+   - Grouping label + chips
+====================================================== */
+
+.experience-card__stack-header {
+  display: flex;
+  align-items: center;
+  margin-top: 2rem;
+  /* margin-top */
+}
+
+.experience-card__stack-icon {
+  height: 1rem;
+  width: 1rem;
+  color: var(--accent-dark);
+}
+.experience-card__stack-icon svg {
+  height: 100%;
+  width: 100%;
+}
+.experience-card__stack-text {
+  /* font-size */
+  /* font-weight */
+  margin-left: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.experience-card__stack {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+  /* spacing */
+}
+
+.experience-card__stack-item {
+  background-color: var(--bg-light);
+  color: var(--accent);
+  margin: 0.25rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  border: 1px solid var(--accent-light);
+
+  /* chip-like style */
+  /* padding */
+  /* border-radius */
+  /* font-size */
+}
+
+/* ======================================================
+   RESPONSIVE BEHAVIOR
+   Responsibility:
+   - Collapse timeline on small screens
+====================================================== */
+
+@media (max-width: 992px) {
+  .timeline {
+    padding: 2rem 10%;
+  }
+
+  .timeline::before {
+    /* hide or reposition vertical line */
+    left: 5%;
+  }
+
+
+  .experience-card {
+    /* full-width cards */
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .experience-card:nth-child(odd)::after {
+    /* Move dot to the left of the card */
+    left: calc(-7% - 8px);
+  }
+
+  /* 3. Position dots for cards on the RIGHT (even) */
+  .experience-card:nth-child(even)::after {
+    /* Move dot to the right of the card */
+    left: calc(-7% - 8px);
+  }
+
+
+  /* smaller card badge */
+  .experience-card__badge {
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 0.7rem !important;
+    padding: 0.2rem 0.5rem;
+  }
+}
