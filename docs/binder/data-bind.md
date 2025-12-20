@@ -1,70 +1,87 @@
 
+---
 
+## 🔗 Data-Bind Directive: Scoped Reactive Synchronization
 
-"data-bind=x" : this attibutes indicate that the html elemnt using it  will craay the text represenntation of the object x in the compoennt.ts classe
-x can be :
-    simple variable (like: "pageTitle" , "username", ...)
-    object attribute (like: "user.name" , "user.session.token" , ... ) 
+**Developer Documentation**
 
+### Overview
 
+The `DataBindDirective` is the primary tool for injecting data into the DOM. It performs a **One-Way Reactive Bind**, ensuring that whenever a `State` variable in the component changes, the corresponding HTML element updates automatically.
 
+It is designed with **Boundary Awareness**, meaning it respects the "Sovereign Scopes" of child components and loop containers.
 
+---
 
-for handling this binding i implemented a method called  :
-    dot-path (property path) resolution over a runtime context, with fail-safe semantics.
+### 🧠 The Core Engine: Dot-Path Resolution
 
-resolution algorithme :
-    inputs :
-        context : the stackContext that hold the compoennt insatnce and other stacked context,
-        binding key : string (eg: "user.session.token")
+To handle complex data structures like `user.profile.settings.theme`, the directive utilizes a **Safe Path Traversal** algorithm.
 
-    process:
-        1- split the binding key by "."
-        2- get the first elment in the array 
-        3- resolve it from the stackContext
-        4- if exist continue else abort and return nudefined and log a warning
-        5- currentValue = foundedVar
-        6- iterate the rest of the array 
-        7- at each step :
-            if segment exist in currentValue then currentValue = currentValue[segment]
-            else abort and retun ndefined
-        8- return the final var
-        
+#### The Algorithm (Fail-Safe Context Traversal)
 
-    ex :
-        stackContext
-        key = "user.session.token"
+1. **Tokenization:** The binding key (e.g., `"user.name"`) is split into segments by the `.` delimiter.
+2. **Context Resolution:** The first segment (`user`) is looked up in the `ContextStack`. This is **Scope-Ready**: it checks if `user` exists in a local loop context first, then moves up to the component instance.
+3. **Iterative Deepening:** The engine traverses the object tree segment by segment.
+4. **Safety Gate:** If any segment in the chain is `null` or `undefined`, the algorithm aborts immediately and returns `undefined` instead of throwing a runtime error.
 
+---
 
-        1 -> ["user", "session", "token"]
-        2 -> firstElment = "user"
-        3 -> userValue = stackContext.resolve(firstElment)
-        4 -> if userValue is undefined -> retunr undefined
-        5 -> currentValue = userValue
+### 🛡️ Sovereign Scoping & Filtering
 
-        6 -> start looping over the next of the array
-            segment = "session"
-            if "session" in currentValue 
-                currentValue = currentValue["session"]
-            else retrun underfined
+To prevent "Directive Collisions," the `DataBind` directive follows strict filtering rules. It will **ignore** any element that:
 
-            segment = "token"
-            if "token" in currentValue 
-                currentValue = currentValue["token"]
-            else retrun underfined
+* Has a `data-for` attribute (handled by `DataForDirective`).
+* Is inside a `data-for-item` container (handled by its specific loop context).
+* Is inside a `data-component` (handled by that component's private binder).
 
-        finally return currentValue 
+This ensures that the parent binder never accidentally overwrites data that belongs to a child component or a loop item.
 
+---
 
+### ⚙️ Technical Workflow
 
+| Step | Action | Logic |
+| --- | --- | --- |
+| **1** | **Query** | Uses `queryAllScoped` to find elements within the current component's "universe." |
+| **2** | **Resolve** | Invokes the `ContextStack` to find the variable's current value (Safe-Path). |
+| **3** | **Subscription** | If the value is an instance of `State`, the element subscribes to changes. |
+| **4** | **Scheduled Update** | When `State` triggers, the directive notifies the `Binder` to schedule a change detection tick. |
+| **5** | **Rendering** | The element's `textContent` is updated with the string representation of the value. |
 
-caracteristiques :
-    Deterministic: same inputs → same output
+---
 
-    Fail-safe: no runtime exceptions during traversal
+### 💻 Key Logic Highlights
 
-    Context-aware: first segment resolved through stackContext
+#### The Subscription Guard
 
-    Scope-ready: naturally supports layered contexts (data-for, component instance, locals)
+We use an `onBindMap` to track active subscriptions. This prevents "Double Binding" where the same element might be processed multiple times.
 
-    Side-effect free: pure read operation
+```typescript
+if (value instanceof State) {
+    const callBack = () => this.binder.schedularChangeDetection();
+    value.subscribe(callBack);
+    
+    this.onBindMap.set(element, { state: value, callBack });
+    element.textContent = String(value.get());
+}
+
+```
+
+#### Memory Management
+
+To prevent memory leaks (zombie subscriptions), the `unBind()` method iterates through the `onBindMap` and explicitly unsubscribes every element from its state before the component is destroyed.
+
+---
+
+### 🌟 Characteristics
+
+* **Deterministic:** The same path in the same context always yields the same UI result.
+* **Fail-Safe:** No `Cannot read property 'x' of undefined` errors. If the path is broken, the UI remains stable.
+* **Context-Aware:** It naturally understands if it is inside a loop (local variables) or at the component root (instance variables).
+* **Performance-Optimized:** Updates are batched through the `Binder`'s scheduler, preventing redundant DOM writes.
+
+---
+
+### 🎯 Conclusion
+
+The `DataBindDirective` is more than a text-setter; it is a **Reactive Observer**. By coupling the **Dot-Path Algorithm** with the **Scoped Universe** model, it creates a robust and error-resistant bridge between your component's state and the user's screen.
