@@ -10,8 +10,9 @@ export default class DataIfDirective extends BaseDirective {
     anchors = new Map();
     bind(rootElement) {
         // give the outermost elements with data-if attribute and no ancestor with data-for attribute , and not being a part of a data-for item
-        const newElements = this.queryAll(rootElement, "[data-if]")
-            .filter(el => this.noAncestorWith(el, 'data-if') && this.noAncestorWith(el, 'data-for') && !this.isDataForItem(el));
+        // and not being a part of a data-component -> handled by its own binder
+        const newElements = this.queryAllScoped(rootElement, "[data-if]")
+            .filter(el => this.noAncestorWith(el, 'data-if', rootElement) && this.noAncestorWith(el, 'data-for', rootElement) && !this.isDataForItem(el, rootElement));
         newElements.forEach(el => {
             if (!this.anchors.has(el)) {
                 this.setUpElement(el); // Create the anchor and subscribe

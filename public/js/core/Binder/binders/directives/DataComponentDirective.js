@@ -7,11 +7,16 @@ export default class DataComponentDirective extends BaseDirective {
         super("component", 4);
         this.binder = binder;
     }
-    bind(rootElement) {
-        const componentElments = this.queryAll(rootElement, "[data-component]")
-            .filter(el => this.noAncestorWith(el, 'data-for') && this.noAncestorWith(el, 'data-component') && !this.isDataForItem(el));
-        componentElments.forEach((element) => {
-            // 2/ earase the data-for attibute if exists
+    async bind(rootElement) {
+        const componentElments = this.queryAllScoped(rootElement, "[data-component]")
+            .filter(el => {
+            return this.noAncestorWith(el, 'data-for', rootElement)
+                && this.noAncestorWith(el, 'data-component', rootElement)
+                && !this.isDataForItem(el, rootElement)
+                && !el.hasAttribute('data-for');
+        });
+        componentElments.forEach(async (element) => {
+            // 1/ earase the data-for attibute if exists
             element.removeAttribute('data-for');
             if (this.childComponentsMap.has(element)) {
                 let compoentInstance = this.childComponentsMap.get(element);

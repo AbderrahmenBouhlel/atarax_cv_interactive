@@ -15,16 +15,19 @@ export default class DataComponentDirective  extends BaseDirective{
     }
 
 
-    bind(rootElement:HTMLElement){
-        const componentElments: Array<HTMLElement> = this.queryAll(rootElement,"[data-component]")
-            .filter(el => this.noAncestorWith(el, 'data-for') && this.noAncestorWith(el,'data-component') && !this.isDataForItem(el)) as Array<HTMLElement>;
+    async bind(rootElement:HTMLElement){
+        const componentElments: Array<HTMLElement> = this.queryAllScoped(rootElement,"[data-component]")
+            .filter(el => {
+                return this.noAncestorWith(el, 'data-for' , rootElement) 
+                        && this.noAncestorWith(el,'data-component',rootElement) 
+                        && !this.isDataForItem(el , rootElement) 
+                        && !el.hasAttribute('data-for');
+            }) as Array<HTMLElement>;
 
-        componentElments.forEach((element) => {
-            // 2/ earase the data-for attibute if exists
+        componentElments.forEach(async (element) => {
+            // 1/ earase the data-for attibute if exists
             element.removeAttribute('data-for');
-
-            
-
+        
             if (this.childComponentsMap.has(element)) {
                 let compoentInstance = this.childComponentsMap.get(element)!;
                 compoentInstance.binder.schedularChangeDetection();

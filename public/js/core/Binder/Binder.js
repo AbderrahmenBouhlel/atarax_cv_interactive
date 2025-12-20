@@ -3,6 +3,7 @@ import DataComponentDirective from "./binders/directives/DataComponentDirective.
 import DataForDirective from "./binders/directives/DataForDirective.js";
 import DataIfDirective from "./binders/directives/DataIfDirective.js";
 import DataOnClickDirective from "./binders/directives/DataOnClickDirective.js";
+import DataRouterViewDirective from "./binders/directives/DataRouterViewDirective.js";
 import ContextStack from "./context/ContextStack.js";
 export default class Binder {
     rootElement = null;
@@ -11,6 +12,7 @@ export default class Binder {
     dataForDirective;
     dataIfDirective;
     dataComponentDirective;
+    dataRouterViewDirective;
     contextStack;
     component;
     scheduled = false;
@@ -22,21 +24,25 @@ export default class Binder {
         this.dataForDirective = new DataForDirective(this);
         this.dataIfDirective = new DataIfDirective(this);
         this.dataComponentDirective = new DataComponentDirective(this);
+        // this the bootstrap directive for the router
+        this.dataRouterViewDirective = new DataRouterViewDirective(this);
     }
     initialize(root) {
         this.rootElement = root;
         this.bind(this.rootElement);
     }
     bind(element) {
-        // 0/ handle data-component attributes
+        // 0/ handle data-router-view bootstrap directive
+        this.dataRouterViewDirective.bind(element);
+        // 1/ handle data-component attributes
         this.dataComponentDirective.bind(element);
-        // 1/ handle data-if attributes
+        // 2/ handle data-if attributes
         this.dataIfDirective.bind(element);
-        // 2/ handle data-bind attributes , ignore any data-for elements
+        // 3/ handle data-bind attributes , ignore any data-for elements
         this.dataBindDirective.bind(element);
-        // 3/ handle data-on-click attributes , ignore any data-for elements
+        // 4/ handle data-on-click attributes , ignore any data-for elements
         this.dataOnClickDirective.bind(element, this.contextStack);
-        // 4/ handle data-for attributes
+        // 5/ handle data-for attributes
         // keep only elements that dont have a  parent(ancestor) with data-fro attribute
         this.dataForDirective.bind(element);
     }
@@ -47,6 +53,7 @@ export default class Binder {
         this.dataOnClickDirective.unbind();
         this.dataBindDirective.unBind();
         this.dataForDirective.unbind();
+        this.dataRouterViewDirective.unBind();
     }
     // schedule a change detection cycle
     // ensure only one change detection cycle happen in one tick

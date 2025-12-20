@@ -1,6 +1,5 @@
 import BaseComponent from "../../core/Components/BaseComponent.js";
 import CmpLifeCycle from "../../core/decorators/CmpLifeCycle.js";
-import State from "../../core/state/State.js";
 
 import  StateArray from "../../core/state/StateArray.js";
 import { EXPERIENCE_TIME_LINE } from "./const/experienceTimeLine.js";
@@ -24,12 +23,14 @@ export default class ExperiencePage extends BaseComponent {
 
     projectsFilters: string[] = EXPERIENCE_TYPES_LIST ;
 
-    timeLine: StateArray<Experience> = new StateArray<Experience>(EXPERIENCE_TIME_LINE.experiences);
+    timeLine: StateArray<Experience> = new StateArray<Experience>([...EXPERIENCE_TIME_LINE.experiences]);
 
 
 
     constructor(){
         super();
+        console.log("ExperiencePage component initialized.");
+        console.log(EXPERIENCE_TIME_LINE);
         setTimeout(() => {
             console.log("Adding new experience to timeline...");
             this.timeLine.push(

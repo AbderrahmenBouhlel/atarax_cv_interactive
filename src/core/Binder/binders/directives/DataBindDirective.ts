@@ -24,11 +24,25 @@ export class DataBindDirective extends BaseDirective{
 
 
     bind(rootElement:HTMLElement){
-        const boundElements: Array<HTMLElement> = this.queryAll(rootElement,"[data-bind]").filter((element) => {
-            return !element.closest('[data-for]') && !this.isDataForItem(element);
+
+        // get all elements with data-bind attribute that do not have an ancestor with data-for attribute
+        // also they dont have ancestor that is a data-for item container
+        // also they dont have ancestor with data-component attribute
+        // this ensure what inside data-component is handled by its own binder and what inside data-for items is handled by data-for directive in their specific context
+        const boundElements: Array<HTMLElement> = this.queryAllScoped(rootElement,"[data-bind]").filter((element) => {
+            return this.noAncestorWith(element,'data-for', rootElement)
+                && !this.isDataForItem(element , rootElement) 
+                && !this.isDataComponentItem(element,rootElement);
         }) as Array<HTMLElement>;
 
+  
+
         boundElements.forEach((element) => {
+            if(element.hasAttribute('data-for')){
+                console.warn(`Element cannot have both data-bind and data-for attributes. The data-for attribute will be ignored on this element:`, element);
+                element.removeAttribute('data-for');
+            }
+
             const bindKey = element.getAttribute('data-bind');
             if (!bindKey) return;
             const valueWithContext: ValueWithContext<any> | undefined = this.binder.contextStack.resolve(bindKey);

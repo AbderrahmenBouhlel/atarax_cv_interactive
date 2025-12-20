@@ -7,9 +7,9 @@
 
         <div class="layout-nav__desktop">
             <ul class="layout-nav__links">
-                <a class="layout-nav__link" href="#about">About Me</a>
-                <a class="layout-nav__link" href="#experience">Experiences</a>
-                <a class="layout-nav__link" href="#contact">Contact</a>
+                <a class="layout-nav__link"  data-on-click="navigateToHome">About Me</a>
+                <a class="layout-nav__link" data-on-click="navigateToExperience">Experiences</a>
+                <a class="layout-nav__link" data-on-click="navigateToContact">Contact</a>
             </ul>
         </div>
 
@@ -21,14 +21,14 @@
             </div>
 
             <ul class="layout-nav__links" data-if="extendSideBar">
-                <a class="layout-nav__link" href="#about">About Me</a>
-                <a class="layout-nav__link" href="#experience">Experiences</a>
-                <a class="layout-nav__link" href="#contact">Contact</a>
+                <a class="layout-nav__link"  data-on-click="navigateToHome">About Me</a>
+                <a class="layout-nav__link" data-on-click="navigateToExperience">Experiences</a>
+                <a class="layout-nav__link" data-on-click="navigateToContact">Contact</a>
             </ul>
         </div>
     </nav>
 
-    <div data-component="contact-page" class="component-container">
+    <div data-router-view  class="component-container">
 
     </div>
 

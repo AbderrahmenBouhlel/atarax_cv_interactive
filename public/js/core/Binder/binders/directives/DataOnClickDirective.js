@@ -6,8 +6,12 @@ export default class DataOnClickDirective extends BaseDirective {
         super("on-click", 2);
     }
     bind(rootElement, context) {
-        const clickElements = this.queryAll(rootElement, "[data-on-click]").filter((element) => {
-            return !element.closest('[data-for]');
+        // get all elements with data-on-click attribute that do not have an ancestor with data-for attribute
+        // also they dont have ancestor that is a data-for item container
+        // also they dont have ancestor with data-component attribute
+        // this ensure what inside data-component is handled by its own binder and what inside data-for items is handled by data-for directive in their specific context
+        const clickElements = this.queryAllScoped(rootElement, "[data-on-click]").filter((el) => {
+            return this.noAncestorWith(el, 'data-for', rootElement) && !this.isDataForItem(el, rootElement) && !this.isDataComponentItem(el, rootElement);
         });
         clickElements.forEach((element) => {
             const methodName = element.getAttribute('data-on-click');

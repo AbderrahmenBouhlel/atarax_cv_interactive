@@ -28,67 +28,23 @@ export default class DataForDirective extends BaseDirective {
 
     bind(rootElement:HTMLElement){
         // 1/ we fetch all elemnts with data-for attribute that do not have an ancestor with data-for attribute
-        const forElements:Array<HTMLElement> = this.queryAll(rootElement,"[data-for]")
-            .filter(el => !el.parentElement?.closest('[data-for]'))
+        const forElements:Array<HTMLElement> = this.queryAllScoped(rootElement,"[data-for]")
+            .filter(el => 
+                this.noAncestorWith(el,'data-for',rootElement) 
+                && !this.isDataComponentItem(el, rootElement)
+                && !this.isDataForItem(el , rootElement)
+            ) as Array<HTMLElement>;
             
         // loop over new for elements to ensure they have an entry in the forElementsMap    
         forElements.forEach((element) => {
-            if (!this.activeElements.has(element)){
-                this.activeElements.set(element, []);
-            }
-            // we remove any previously added elements from the DOM
-            const previouslyAddedElements = this.activeElements.get(element);
-            previouslyAddedElements?.forEach((addedEl) => {
-                addedEl.remove();
-            });
-
-
-
-            element.hidden = false; // unhide the element in case it was hidden before
-
-            // 1) process the for expression : expected syntax : item in items
-            const evaluationResult  = this.evaluateForExpression(element);
-            if (!evaluationResult) return;
-            const {itemName , itemsCtx} = evaluationResult;
-
-
-            let itemsArray = this.resolveItemsArray(itemsCtx);
-            if (!itemsArray) itemsArray = [];
-                
-            // 3) for each item , 
-            let addedElements: Array<HTMLElement> = this.renderList(element , itemName , itemsArray);
-
-            // 4) keep track of added elements in the map
-            this.activeElements.set( element , addedElements);
-
-          
-            // finally , hide the original element from the DOM
-            element.hidden = true; 
-
-            if (itemsCtx.value instanceof StateArray) {
-                if (!this.subscriptions.has(element)) {
-                    const callBack = () => {
-                        this.binder.schedularChangeDetection();
-                    };
-
-                    itemsCtx.value.subscribe(callBack);
-                    this.subscriptions.set(element, {
-                        state: itemsCtx.value as StateArray<any>,
-                        callBack
-                    });
-                }
-            }
+            this.processLoopElement(element);
         });
-
-
-
-
     }
 
     /**
      * High-level orchestration for a single loop element
      */
-    private processLoopElement(element: HTMLElement) {
+    private processLoopElement(element: HTMLElement) { 
         // 1. Prepare tracking
         if (!this.activeElements.has(element)) this.activeElements.set(element, []);
 
@@ -137,7 +93,7 @@ export default class DataForDirective extends BaseDirective {
             // --- THE GATEKEEPER CYCLE ---
             clone.removeAttribute('data-for-item'); // Unlock
             this.binder.contextStack.push(context); // Push Context
-            
+    
             this.binder.bind(clone);                // Bind recursively
             
             this.binder.contextStack.pop();          // Pop Context

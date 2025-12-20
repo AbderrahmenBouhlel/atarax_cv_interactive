@@ -38,6 +38,7 @@
   display: flex;
   gap: 1.8rem;
   list-style: none;
+  cursor: pointer;
 }
 
 .layout-nav__link {

@@ -5,7 +5,7 @@ export default class DataComponentDirective extends BaseDirective {
     binder: Binder;
     childComponentsMap: Map<HTMLElement, BaseComponent>;
     constructor(binder: Binder);
-    bind(rootElement: HTMLElement): void;
+    bind(rootElement: HTMLElement): Promise<void>;
     unbind(): void;
 }
 //# sourceMappingURL=DataComponentDirective.d.ts.map

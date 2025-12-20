@@ -5,26 +5,74 @@ export default class BaseDirective {
         this.name = name;
         this.level = level;
     }
-    queryAll(root, selector) {
-        const elements = [];
-        // Include root element if it matches
-        if (root.matches(selector)) {
-            elements.push(root);
-        }
-        // Include all descendants
-        elements.push(...Array.from(root.querySelectorAll(selector)));
-        return elements;
-    }
+    // scoped to the root element 
     // true only if the element is the outermost element with the given attribute
-    noAncestorWith(element, attribute) {
-        return !element.parentElement?.closest(`[${attribute}]`);
+    // This remains useful for specific edge-case checks
+    noAncestorWith(element, attribute, limit) {
+        let parent = element.parentElement;
+        while (parent && parent !== limit) {
+            if (parent.hasAttribute(attribute))
+                return false;
+            parent = parent.parentElement;
+        }
+        return true;
     }
-    isDataForItem(element) {
-        // 2. Is it a locked clone? (Check self and ancestors)
-        if (element.closest('[data-for-item]')) {
+    // this check if the element is inside a data-for-item container up to the limit element
+    // scoped to the root element -> isolated subTree
+    isDataForItem(element, root) {
+        let parent = element.parentElement;
+        // 1. Is it a locked clone? (Check self and ancestors)
+        while (parent && parent !== root) {
+            if (parent.hasAttribute('data-for-item'))
+                return true;
+            parent = parent.parentElement;
+        }
+        if (element.hasAttribute('data-for-item')) {
             return true;
         }
         return false;
+    }
+    // check if an element is inside a data-component container up to the root 
+    // scoped to the root element 
+    // the root elment represent the root of isolated subTree
+    // each component subtree is isolated from its parent component subtree
+    isDataComponentItem(element, root) {
+        if (element.hasAttribute('data-component')) {
+            return true;
+        }
+        let parent = element.parentElement;
+        // 1. Is it a locked clone? (Check self and ancestors)
+        while (parent && parent !== root) {
+            if (parent.hasAttribute('data-component'))
+                return true;
+            parent = parent.parentElement;
+        }
+        return false;
+    }
+    /**
+     * PRO TRAVERSAL: Scans the subtree but stops at component/loop boundaries.
+     */
+    queryAllScoped(root, selector) {
+        const results = [];
+        const traverse = (node) => {
+            // 1. If this node matches our selector, add it
+            if (node !== root && node.matches(selector)) {
+                results.push(node);
+            }
+            // 2. THE BOUNDARY CHECK (Optimization & Security)
+            // If we hit a nested component or a loop template, we STOP recursing.
+            // We bind the "shell" (to pass props/init), but we don't look inside.
+            if (node !== root && (node.hasAttribute('data-component') || node.hasAttribute('data-for'))) {
+                return;
+            }
+            // 3. Continue to children
+            Array.from(node.children).forEach(child => traverse(child));
+        };
+        traverse(root);
+        if (root.matches(selector)) {
+            results.unshift(root);
+        }
+        return results;
     }
 }
 //# sourceMappingURL=BaseDirective.js.map

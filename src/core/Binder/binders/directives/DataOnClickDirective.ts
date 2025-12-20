@@ -13,8 +13,12 @@ export default class DataOnClickDirective extends BaseDirective {
 
     public bind(  rootElement:HTMLElement, context:ContextStack){
 
-        const clickElements: Array<HTMLElement> = this.queryAll(rootElement,"[data-on-click]").filter((element) => {
-            return !element.closest('[data-for]');
+        // get all elements with data-on-click attribute that do not have an ancestor with data-for attribute
+        // also they dont have ancestor that is a data-for item container
+        // also they dont have ancestor with data-component attribute
+        // this ensure what inside data-component is handled by its own binder and what inside data-for items is handled by data-for directive in their specific context
+        const clickElements: Array<HTMLElement> = this.queryAllScoped(rootElement,"[data-on-click]").filter((el) => {
+            return this.noAncestorWith(el, 'data-for',rootElement) && !this.isDataForItem(el,rootElement) && !this.isDataComponentItem(el,rootElement);
         }) as Array<HTMLElement>;
 
         clickElements.forEach((element) => {
@@ -28,7 +32,7 @@ export default class DataOnClickDirective extends BaseDirective {
                 // already has a listener , no need to add another
                 return;
             };
-            
+
             const eventListner : EventListener = (event)=>{
                     try {
                         const methode = methodValueContext!.value as Function;

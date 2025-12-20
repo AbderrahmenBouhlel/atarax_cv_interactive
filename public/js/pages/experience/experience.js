@@ -9,7 +9,6 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 };
 import BaseComponent from "../../core/Components/BaseComponent.js";
 import CmpLifeCycle from "../../core/decorators/CmpLifeCycle.js";
-import State from "../../core/state/State.js";
 import StateArray from "../../core/state/StateArray.js";
 import { EXPERIENCE_TIME_LINE } from "./const/experienceTimeLine.js";
 import { EXPERIENCE_TYPES_LIST, ExperienceType } from "./models/models.js";
@@ -17,9 +16,11 @@ let ExperiencePage = class ExperiencePage extends BaseComponent {
     pageTitle = "Experience & Projects";
     pageDescription = "A collection of professional projects showcasing full-stack development, distributed systems, and modern web technologies.";
     projectsFilters = EXPERIENCE_TYPES_LIST;
-    timeLine = new StateArray(EXPERIENCE_TIME_LINE.experiences);
+    timeLine = new StateArray([...EXPERIENCE_TIME_LINE.experiences]);
     constructor() {
         super();
+        console.log("ExperiencePage component initialized.");
+        console.log(EXPERIENCE_TIME_LINE);
         setTimeout(() => {
             console.log("Adding new experience to timeline...");
             this.timeLine.push({

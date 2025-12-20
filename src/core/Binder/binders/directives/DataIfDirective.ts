@@ -20,8 +20,9 @@ export default class DataIfDirective  extends BaseDirective{
 
     bind(rootElement:HTMLElement ) {
         // give the outermost elements with data-if attribute and no ancestor with data-for attribute , and not being a part of a data-for item
-        const newElements: Array<HTMLElement> = this.queryAll(rootElement,"[data-if]")
-            .filter(el => this.noAncestorWith(el, 'data-if') && this.noAncestorWith(el,'data-for') && !this.isDataForItem(el)) as Array<HTMLElement>;
+        // and not being a part of a data-component -> handled by its own binder
+        const newElements: Array<HTMLElement> = this.queryAllScoped(rootElement,"[data-if]")
+        .filter(el => this.noAncestorWith(el, 'data-if',rootElement) && this.noAncestorWith(el,'data-for',rootElement) && !this.isDataForItem(el, rootElement)) as Array<HTMLElement>;
 
         newElements.forEach(el => {
             if (!this.anchors.has(el)) {
